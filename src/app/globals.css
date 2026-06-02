@@ -77,13 +77,56 @@ a {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Centra la app en pantallas anchas: contenedor tipo "móvil ancho" */
+/* Layout web: ancho completo, contenido centrado en un contenedor amplio. */
 .app-shell {
-  max-width: 720px;
-  margin: 0 auto;
   min-height: 100vh;
   background: var(--background);
   position: relative;
+}
+
+/* Contenedor centrado estándar de escritorio. */
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* Grilla responsiva de tarjetas (listas). */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+/* Enlaces de navegación superiores. */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  color: #414754;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.nav-link:hover {
+  background: #f2f3fd;
+}
+.nav-link.active {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+@media (max-width: 640px) {
+  .nav-link span.nav-label {
+    display: none;
+  }
 }
 
 /* Spinner de carga de página (color marca) */

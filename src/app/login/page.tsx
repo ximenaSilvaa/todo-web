@@ -35,12 +35,26 @@ export default function LoginPage() {
       style={{
         minHeight: "100vh",
         display: "flex",
-        flexDirection: "column",
+        alignItems: "center",
         justifyContent: "center",
         padding: `48px ${spacing.screenX}px`,
+        background: `radial-gradient(1200px 500px at 50% -10%, rgba(0,91,191,0.08), transparent), ${colors.background}`,
       }}
     >
-      <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column" }}>
+      <form
+        onSubmit={handleLogin}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          width: "100%",
+          maxWidth: 440,
+          background: colors.surface,
+          border: `1px solid ${colors.border}`,
+          borderRadius: 24,
+          padding: 40,
+          boxShadow: "0 20px 50px rgba(0,0,0,0.06)",
+        }}
+      >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: spacing.md, marginBottom: spacing.section }}>
           <div
             style={{

@@ -8,7 +8,7 @@ import { updateTask } from "@/services/tasks/updateTask";
 import { deleteTask } from "@/services/tasks/deleteTask";
 import { getLists } from "@/services/lists/getLists";
 import { Priority, Task } from "@/services/types";
-import { AppHeader, Button, ConfirmModal, Field, Icon } from "@/components/kit";
+import { Button, ConfirmModal, Field, Icon, PageHeader } from "@/components/kit";
 import { colors, fontFamily, radius, spacing } from "@/lib/tokens";
 import { backendToDateInput, dateInputToBackend } from "@/lib/datetime";
 
@@ -119,13 +119,12 @@ export default function TaskFormPage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: colors.background, display: "flex", flexDirection: "column" }}>
-      <AppHeader
-        variant="back"
+    <div style={{ maxWidth: 620, margin: "0 auto" }}>
+      <PageHeader
         title={isNew ? "Nueva tarea" : "Editar tarea"}
         right={
           !isNew ? (
-            <button onClick={() => setConfirmOpen(true)} aria-label="Eliminar" style={{ border: "none", background: "transparent", cursor: "pointer", padding: 4, color: colors.danger, display: "flex" }}>
+            <button onClick={() => setConfirmOpen(true)} aria-label="Eliminar" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 9999, border: `1px solid ${colors.border}`, background: colors.surface, cursor: "pointer", color: colors.danger }}>
               <Icon name="trash" size={20} />
             </button>
           ) : undefined
@@ -137,7 +136,7 @@ export default function TaskFormPage() {
           <span className="page-spinner" />
         </div>
       ) : (
-        <form onSubmit={onSave} style={{ flex: 1, padding: `${spacing.lg}px ${spacing.screenX}px`, display: "flex", flexDirection: "column", gap: spacing.xl }}>
+        <form onSubmit={onSave} style={{ display: "flex", flexDirection: "column", gap: spacing.xl }}>
           {listName ? (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, alignSelf: "flex-start", background: "rgba(0,91,191,0.1)", borderRadius: radius.pill, padding: "6px 12px", color: colors.brand }}>
               <Icon name="folder" size={14} />

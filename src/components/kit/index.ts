@@ -12,3 +12,5 @@ export { Icon } from "./Icon";
 export type { IconName } from "./Icon";
 export { PageLoader } from "./PageLoader";
 export { TabBar } from "./TabBar";
+export { TopNav } from "./TopNav";
+export { PageHeader } from "./PageHeader";

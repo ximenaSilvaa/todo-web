@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createList } from "@/services/lists/createList";
 import { updateList } from "@/services/lists/updateList";
 import { getLists } from "@/services/lists/getLists";
-import { AppHeader, Button, Field } from "@/components/kit";
+import { Button, Field, PageHeader } from "@/components/kit";
 import { colors, fontFamily, radius, spacing } from "@/lib/tokens";
 
 // Pantalla compartida por crear (/list/new) y editar (/list/[id]/edit),
@@ -62,15 +62,15 @@ export function ListForm({ listId }: { listId?: string }) {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: colors.background }}>
-      <AppHeader variant="back" title={isEdit ? "Editar lista" : "Nueva lista"} />
+    <div style={{ maxWidth: 620, margin: "0 auto" }}>
+      <PageHeader title={isEdit ? "Editar lista" : "Nueva lista"} />
 
       {loading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: spacing.section }}>
           <span className="page-spinner" />
         </div>
       ) : (
-        <form onSubmit={onSave} style={{ padding: `${spacing.lg}px ${spacing.screenX}px`, display: "flex", flexDirection: "column", gap: spacing.xl }}>
+        <form onSubmit={onSave} style={{ display: "flex", flexDirection: "column", gap: spacing.xl }}>
           <Field label="Título" placeholder="Ej. Cálculo II" value={title} onChange={setTitle} />
           <Field label="Descripción" placeholder="Detalles de la lista…" value={description} onChange={setDescription} multiline />
 

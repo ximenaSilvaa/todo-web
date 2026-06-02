@@ -7,7 +7,7 @@ import { deleteList } from "@/services/lists/deleteList";
 import { getTasks } from "@/services/tasks/getTasks";
 import { updateTask } from "@/services/tasks/updateTask";
 import { List, Task } from "@/services/types";
-import { AppHeader, Button, ConfirmModal, EmptyState, Icon, Tag, TaskRow } from "@/components/kit";
+import { Button, ConfirmModal, EmptyState, Icon, PageHeader, Tag, TaskRow } from "@/components/kit";
 import { colors, fontFamily, pickAccent, radius, shadow, spacing } from "@/lib/tokens";
 import { toBackendDateTime } from "@/lib/datetime";
 
@@ -95,11 +95,10 @@ export default function ListDetailPage() {
   }, [tasks]);
 
   return (
-    <div style={{ minHeight: "100vh", background: colors.background }}>
-      <AppHeader
-        variant="back"
+    <div style={{ maxWidth: 860, margin: "0 auto" }}>
+      <PageHeader
         title={list?.title ?? "Lista"}
-        onBack={() => router.push("/dashboard")}
+        backTo="/dashboard"
         right={
           <>
             <button onClick={() => router.push(`/list/${id}/edit`)} aria-label="Editar" style={iconBtn(colors.textSecondary)}>
@@ -112,7 +111,7 @@ export default function ListDetailPage() {
         }
       />
 
-      <main style={{ padding: `${spacing.lg}px ${spacing.screenX}px 80px` }}>
+      <div>
         {loading ? (
           <div style={{ display: "flex", justifyContent: "center", padding: spacing.section }}>
             <span className="page-spinner" />
@@ -165,7 +164,7 @@ export default function ListDetailPage() {
             )}
           </>
         )}
-      </main>
+      </div>
 
       <ConfirmModal
         open={confirmOpen}
@@ -201,5 +200,16 @@ const eyebrow: React.CSSProperties = {
 };
 
 function iconBtn(color: string): React.CSSProperties {
-  return { border: "none", background: "transparent", cursor: "pointer", padding: 4, color, display: "flex" };
+  return {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: 40,
+    height: 40,
+    borderRadius: 9999,
+    border: `1px solid ${colors.border}`,
+    background: colors.surface,
+    cursor: "pointer",
+    color,
+  };
 }

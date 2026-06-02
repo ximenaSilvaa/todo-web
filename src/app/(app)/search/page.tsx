@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { getLists } from "@/services/lists/getLists";
 import { getAllTasks } from "@/services/tasks/getAllTasks";
 import { List, Task } from "@/services/types";
-import { AppHeader, EmptyState, Icon, TabBar, TaskRow } from "@/components/kit";
+import { EmptyState, Icon, TaskRow } from "@/components/kit";
 import { colors, fontFamily, pickAccent, radius, spacing } from "@/lib/tokens";
 
 export default function SearchPage() {
@@ -43,57 +43,57 @@ export default function SearchPage() {
   const hasResults = matchedLists.length > 0 || matchedTasks.length > 0;
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: colors.background }}>
-      <AppHeader variant="brand" />
+    <>
+      <h1 style={{ fontFamily: fontFamily.display, fontWeight: 800, fontSize: 32, letterSpacing: -0.8, color: colors.text, margin: 0 }}>
+        Buscar
+      </h1>
+      <p style={{ fontFamily: fontFamily.body, fontSize: 16, color: colors.textSecondary, marginTop: spacing.xs, marginBottom: spacing.lg }}>
+        Encuentra listas y tareas al instante.
+      </p>
 
-      <main style={{ flex: 1, padding: `${spacing.lg}px ${spacing.screenX}px 120px` }}>
-        <h1 style={{ fontFamily: fontFamily.display, fontWeight: 800, fontSize: 30, letterSpacing: -0.75, color: colors.text, margin: 0 }}>
-          Buscar
-        </h1>
-        <p style={{ fontFamily: fontFamily.body, fontSize: 16, color: colors.textSecondary, marginTop: spacing.xs, marginBottom: spacing.lg }}>
-          Encuentra listas y tareas al instante.
-        </p>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: spacing.sm,
+          background: colors.surface,
+          border: `1px solid ${colors.border}`,
+          borderRadius: radius.md,
+          padding: "14px 18px",
+          color: colors.textTertiary,
+          maxWidth: 560,
+        }}
+      >
+        <Icon name="search" size={20} />
+        <input
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Escribe para buscar…"
+          style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontFamily: fontFamily.body, fontSize: 16, color: colors.text }}
+        />
+      </div>
 
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: spacing.sm,
-            background: colors.surfaceSoft,
-            border: `1px solid ${colors.border}`,
-            borderRadius: radius.md,
-            padding: "12px 16px",
-            color: colors.textTertiary,
-          }}
-        >
-          <Icon name="search" size={20} />
-          <input
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Escribe para buscar…"
-            style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontFamily: fontFamily.body, fontSize: 16, color: colors.text }}
-          />
-        </div>
-
-        <div style={{ marginTop: spacing.xl }}>
-          {loading ? (
-            <div style={{ display: "flex", justifyContent: "center", padding: spacing.section }}>
-              <span className="page-spinner" />
-            </div>
-          ) : !q ? (
-            <EmptyState icon="search" title="Empieza a escribir" subtitle="Busca por título o descripción en todas tus listas y tareas." />
-          ) : !hasResults ? (
-            <EmptyState icon="cloud-off" title="Sin resultados" subtitle={`No encontramos nada para “${query}”.`} />
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: spacing.xl }}>
-              {matchedLists.length > 0 && (
-                <section style={{ display: "flex", flexDirection: "column", gap: spacing.md }}>
-                  <span style={eyebrow}>Listas</span>
+      <div style={{ marginTop: spacing.xl }}>
+        {loading ? (
+          <div style={{ display: "flex", justifyContent: "center", padding: spacing.section }}>
+            <span className="page-spinner" />
+          </div>
+        ) : !q ? (
+          <EmptyState icon="search" title="Empieza a escribir" subtitle="Busca por título o descripción en todas tus listas y tareas." />
+        ) : !hasResults ? (
+          <EmptyState icon="cloud-off" title="Sin resultados" subtitle={`No encontramos nada para “${query}”.`} />
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: spacing.section }}>
+            {matchedLists.length > 0 && (
+              <section>
+                <span style={eyebrow}>Listas</span>
+                <div className="card-grid" style={{ marginTop: spacing.md }}>
                   {matchedLists.map((l) => (
                     <button
                       key={l.id}
                       onClick={() => router.push(`/list/${l.id}`)}
+                      className="kit-card"
                       style={{
                         display: "flex",
                         alignItems: "center",
@@ -113,12 +113,14 @@ export default function SearchPage() {
                       <Icon name="chevron-right" size={18} color={colors.textMuted} />
                     </button>
                   ))}
-                </section>
-              )}
+                </div>
+              </section>
+            )}
 
-              {matchedTasks.length > 0 && (
-                <section style={{ display: "flex", flexDirection: "column", gap: spacing.md }}>
-                  <span style={eyebrow}>Tareas</span>
+            {matchedTasks.length > 0 && (
+              <section>
+                <span style={eyebrow}>Tareas</span>
+                <div style={{ marginTop: spacing.md, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: spacing.md }}>
                   {matchedTasks.map((t) => (
                     <TaskRow
                       key={t.uuid}
@@ -130,15 +132,13 @@ export default function SearchPage() {
                       onToggle={() => router.push(`/task/${t.uuid}`)}
                     />
                   ))}
-                </section>
-              )}
-            </div>
-          )}
-        </div>
-      </main>
-
-      <TabBar />
-    </div>
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 

@@ -7,7 +7,7 @@ import { getLists } from "@/services/lists/getLists";
 import { getAllTasks } from "@/services/tasks/getAllTasks";
 import { getProfile } from "@/services/user/getProfile";
 import { List, Task } from "@/services/types";
-import { AppHeader, Button, EmptyState, Icon, ListCard, TabBar } from "@/components/kit";
+import { Button, EmptyState, Icon, ListCard } from "@/components/kit";
 import { colors, fontFamily, pickAccent, spacing } from "@/lib/tokens";
 
 function isToday(iso: string | null): boolean {
@@ -77,99 +77,107 @@ export default function DashboardPage() {
   const firstName = displayName.split(/\s+/)[0] || "Hola";
   const dueToday = tasks.filter((t) => !t.completed && isToday(t.dueDate));
 
+  if (loading) {
+    return (
+      <div style={{ display: "flex", justifyContent: "center", padding: spacing.section }}>
+        <span className="page-spinner" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <EmptyState
+        icon="cloud-off"
+        title="No pudimos cargar tus listas"
+        subtitle={error}
+        action={<Button title="Reintentar" variant="secondary" onClick={() => load().catch((e) => setError((e as Error).message))} />}
+      />
+    );
+  }
+
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: colors.background }}>
-      <AppHeader variant="brand" userName={displayName} />
+    <>
+      {/* Encabezado de bienvenida + acción principal */}
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: spacing.lg, flexWrap: "wrap", marginBottom: spacing.xl }}>
+        <div>
+          <h1 style={{ fontFamily: fontFamily.display, fontWeight: 800, fontSize: 36, letterSpacing: -0.9, color: colors.text, margin: 0 }}>
+            Hola, {firstName}
+          </h1>
+          <p style={{ fontFamily: fontFamily.body, fontSize: 18, color: colors.textSecondary, marginTop: spacing.xs, marginBottom: 0 }}>
+            Enfócate en lo que importa hoy.
+          </p>
+        </div>
+        <Button
+          title="Nueva lista"
+          onClick={() => router.push("/list/new")}
+          icon={<Icon name="add" size={20} color={colors.white} />}
+          style={{ width: "auto" }}
+        />
+      </div>
 
-      <main style={{ flex: 1, padding: `${spacing.lg}px ${spacing.screenX}px 120px` }}>
-        {loading ? (
-          <div style={{ display: "flex", justifyContent: "center", padding: spacing.section }}>
-            <span className="page-spinner" />
+      {/* "Para hoy" */}
+      {dueToday.length > 0 && (
+        <section style={{ marginBottom: spacing.section }}>
+          <span style={eyebrow}>Para hoy</span>
+          <div style={{ marginTop: spacing.md, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: spacing.md }}>
+            {dueToday.map((t) => (
+              <button
+                key={t.uuid}
+                onClick={() => router.push(`/task/${t.uuid}`)}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: spacing.md,
+                  background: colors.surface,
+                  borderRadius: 12,
+                  border: `1px solid ${colors.border}`,
+                  padding: `${spacing.md}px ${spacing.lg}px`,
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <span style={{ width: 8, height: 8, borderRadius: 4, background: colors.brand, flexShrink: 0 }} />
+                <span style={{ flex: 1, minWidth: 0, fontFamily: fontFamily.body, fontWeight: 600, fontSize: 14, color: colors.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {t.title}
+                </span>
+                <span style={{ fontFamily: fontFamily.body, fontSize: 12, color: colors.textSecondary }}>{priorityLabel(t.priority)}</span>
+              </button>
+            ))}
           </div>
-        ) : error ? (
-          <EmptyState
-            icon="cloud-off"
-            title="No pudimos cargar tus listas"
-            subtitle={error}
-            action={<Button title="Reintentar" variant="secondary" onClick={() => load().catch((e) => setError((e as Error).message))} />}
-          />
-        ) : (
-          <>
-            <h1 style={{ fontFamily: fontFamily.display, fontWeight: 800, fontSize: 34, letterSpacing: -0.9, color: colors.text, margin: 0 }}>
-              Hola, {firstName}
-            </h1>
-            <p style={{ fontFamily: fontFamily.body, fontSize: 18, color: colors.textSecondary, marginTop: spacing.xs }}>
-              Enfócate en lo que importa hoy.
-            </p>
+        </section>
+      )}
 
-            {dueToday.length > 0 && (
-              <section style={{ marginTop: spacing.xl, display: "flex", flexDirection: "column", gap: spacing.sm }}>
-                <span style={eyebrow}>Para hoy</span>
-                {dueToday.slice(0, 3).map((t) => (
-                  <button
-                    key={t.uuid}
-                    onClick={() => router.push(`/task/${t.uuid}`)}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: spacing.md,
-                      background: colors.surface,
-                      borderRadius: 12,
-                      border: `1px solid ${colors.border}`,
-                      padding: `${spacing.md}px ${spacing.lg}px`,
-                      cursor: "pointer",
-                      textAlign: "left",
-                    }}
-                  >
-                    <span style={{ width: 8, height: 8, borderRadius: 4, background: colors.brand, flexShrink: 0 }} />
-                    <span style={{ flex: 1, minWidth: 0, fontFamily: fontFamily.body, fontWeight: 600, fontSize: 14, color: colors.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {t.title}
-                    </span>
-                    <span style={{ fontFamily: fontFamily.body, fontSize: 12, color: colors.textSecondary }}>{priorityLabel(t.priority)}</span>
-                  </button>
-                ))}
-              </section>
-            )}
+      {/* Listas */}
+      <div style={{ ...eyebrow, marginBottom: spacing.md }}>Tus listas</div>
 
-            <div style={{ ...eyebrow, marginTop: spacing.section, marginBottom: spacing.md }}>Tus listas</div>
-            <Button
-              title="Nueva lista"
-              onClick={() => router.push("/list/new")}
-              icon={<Icon name="add" size={20} color={colors.white} />}
-              style={{ marginBottom: spacing.lg }}
-            />
-
-            {lists.length === 0 ? (
-              <EmptyState
-                icon="albums"
-                title="Todavía no tienes listas"
-                subtitle="Crea tu primera lista para empezar a organizar tus tareas."
-              />
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: spacing.md }}>
-                {lists.map((item, index) => {
-                  const s = statsFor(item.id);
-                  return (
-                    <div key={item.id} className="kit-enter" style={{ animationDelay: `${index * 50}ms` }}>
-                      <ListCard
-                        title={item.title}
-                        subtitle={item.description}
-                        accent={pickAccent(item.id)}
-                        progress={s.pct}
-                        meta={`${s.done}/${s.total} tareas completadas`}
-                        onClick={() => router.push(`/list/${item.id}`)}
-                      />
-                    </div>
-                  );
-                })}
+      {lists.length === 0 ? (
+        <EmptyState
+          icon="albums"
+          title="Todavía no tienes listas"
+          subtitle="Crea tu primera lista para empezar a organizar tus tareas."
+          action={<Button title="Crear lista" onClick={() => router.push("/list/new")} />}
+        />
+      ) : (
+        <div className="card-grid">
+          {lists.map((item, index) => {
+            const s = statsFor(item.id);
+            return (
+              <div key={item.id} className="kit-enter" style={{ animationDelay: `${index * 40}ms` }}>
+                <ListCard
+                  title={item.title}
+                  subtitle={item.description}
+                  accent={pickAccent(item.id)}
+                  progress={s.pct}
+                  meta={`${s.done}/${s.total} tareas completadas`}
+                  onClick={() => router.push(`/list/${item.id}`)}
+                />
               </div>
-            )}
-          </>
-        )}
-      </main>
-
-      <TabBar />
-    </div>
+            );
+          })}
+        </div>
+      )}
+    </>
   );
 }
 
